@@ -1,0 +1,25 @@
+modules:
+  jira:issuePanel:
+    - key: hello-forge-panel-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: hello-forge-panel
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:issue:jira
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e2dec2f2-0430-405d-b347-e58c546c7dd5
