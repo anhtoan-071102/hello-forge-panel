@@ -4,18 +4,32 @@ import api, { route } from '@forge/api';
 const resolver = new Resolver();
 
 resolver.define('getIssueDetails', async (req) => {
+  const functionName = 'getIssueDetails';
   const issueKey = req.context.extension.issue.key;
-  
-  // In toàn bộ context để thấy Forge cung cấp những gì
-  console.info(JSON.stringify({ level: "info", message: "Full context", context: req.context }));
+  const accountId = req.context.accountId;
+  const startTime = Date.now();
 
+  // Log point 1: Function được gọi
   console.info(JSON.stringify({
     level: "info",
-    message: "Fetching issue details",
-    issueKey: issueKey
+    logPoint: 1,
+    message: "Function invoked",
+    functionName,
+    issueKey,
+    accountId
   }));
 
   try {
+    const endpoint = `/rest/api/3/issue/${issueKey}?fields=summary,status,assignee`;
+
+    // Log point 2: API request được gửi
+    console.info(JSON.stringify({
+      level: "info",
+      logPoint: 2,
+      message: "Sending API request",
+      endpoint
+    }));
+
     const response = await api.asApp().requestJira(
       route`/rest/api/3/issue/${issueKey}?fields=summary,status,assignee`
     );
@@ -25,22 +39,39 @@ resolver.define('getIssueDetails', async (req) => {
         level: "error",
         message: "Jira API call failed",
         status: response.status,
-        issueKey: issueKey
+        issueKey
       }));
       throw new Error(`Jira API error: ${response.status}`);
     }
 
     const data = await response.json();
-    
-    return {
+    const result = {
       summary: data.fields.summary,
       status: data.fields.status.name,
       assignee: data.fields.assignee ? data.fields.assignee.displayName : 'Unassigned'
     };
+
+    // Log point 3: Function hoàn thành thành công
+    console.info(JSON.stringify({
+      level: "info",
+      logPoint: 3,
+      message: "Function completed successfully",
+      functionName,
+      durationMs: Date.now() - startTime,
+      result: {
+        summary: result.summary,
+        status: result.status,
+        assignee: result.assignee
+      }
+    }));
+
+    return result;
   } catch (error) {
     console.error(JSON.stringify({
       level: "error",
       message: "Unexpected error",
+      functionName,
+      durationMs: Date.now() - startTime,
       error: error.message
     }));
     throw error;

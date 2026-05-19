@@ -1,25 +1,27 @@
-modules:
-  jira:issuePanel:
-    - key: hello-forge-panel-hello-world-issue-panel
-      resource: main
-      resolver:
-        function: resolver
-      render: native
-      title: hello-forge-panel
+modules: # Các module của ứng dụng, mỗi module sẽ có một key duy nhất để định danh, và có thể có nhiều module cùng loại trong cùng 1 file manifest
+  jira:issuePanel:  # module type để định nghĩa một issue panel trong Jira
+    - key: hello-forge-panel-hello-world-issue-panel # key duy nhất để định danh module, nên đặt tên có ý nghĩa và dễ nhớ 
+                                                     # có thể trùng với key của module khác nếu chúng thuộc về các loại module khác nhau, nhưng không dược trùng với key của module cùng loại
+      resource: main   # resource để định nghĩa file code sẽ được sử dụng để render module, có thể có nhiều resource khác nhau trong cùng 1 file manifest, nhưng mỗi module chỉ được sử dụng 1 resource duy nhất
+      resolver: 
+        function: resolver  # function để định nghĩa function sẽ được sử dụng để resolver dữ liệu cho module, có thể có nhiều function khác nhau trong cùng 1 file manifest, nhưng mỗi module chỉ được sử dụng 1 function duy nhất
+      render: native # native tức là dùng UI kit, nếu không là custom UI
+      title: hello-forge-panel # title để định nghĩa tiêu đề của module, có thể được sử dụng để hiển thị trong giao diện người dùng
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
-    - key: resolver
-      handler: index.handler
+    - key: resolver # key duy nhất để định danh function, nên đặt tên có ý nghĩa và dễ nhớ
+      handler: index.handler # handler để định nghĩa file code và function sẽ được sử dụng để resolver dữ liệu cho module, 
+       # cú pháp là <file_name>.<function_name>, trong đó file_name là tên file code (không bao gồm phần mở rộng) và function_name là tên function trong file code đó được export
 resources:
-  - key: main
-    path: src/frontend/index.jsx
-permissions:
-  scopes:
-    - read:jira-work
+  - key: main # key duy nhất để định danh resource, nên đặt tên có ý nghĩa và dễ nhớ
+    path: src/frontend/index.jsx # path để định nghĩa đường dẫn đến file code sẽ được sử dụng để render module
+permissions: # quyền hạn mà ứng dụng yêu cầu để có thể hoạt động, được sử dụng để kiểm soát quyền truy cập của ứng dụng đến các API của Atlassian, mỗi scope sẽ tương ứng với một quyền truy cập cụ thể đến một API nào đó, và ứng dụng sẽ chỉ có thể truy cập đến các API mà nó đã được cấp quyền thông qua các scope này
+  scopes: # danh sách các scope mà ứng dụng yêu cầu. Nguyên tắc là chỉ khai báo scope hẹp nhất cho nhu cầu của ứng dụng.
+    - read:jira-work 
     - read:issue:jira
-app:
+app:    # bản thiết kế chung của ứng dụng, định danh cho ứng dụng muốn phát triển trên nên tảng jira/ confluence 
   runtime:
-    name: nodejs22.x
-    memoryMB: 256
-    architecture: arm64
-  id: ari:cloud:ecosystem::app/e2dec2f2-0430-405d-b347-e58c546c7dd5
+    name: nodejs22.x # runtime để định nghĩa môi trường chạy của ứng dụng, có thể là nodejs hoặc python với các phiên bản khác nhau, tùy thuộc vào ngôn ngữ lập trình mà developer sử dụng để phát triển ứng dụng
+    memoryMB: 256 # giới hạn bộ nhớ cho việc chạy 1 function (256 - 1024)
+    architecture: arm64  
+  id: ari:cloud:ecosystem::app/e2dec2f2-0430-405d-b347-e58c546c7dd5  # Mã định danh duy nhất của ứng dụng, không nên thay đổi sau khi đã deploy. Khi chạy forge register, một app ID mới sẽ được tạo — lúc này nó đại diện cho một ứng dụng hoàn toàn khác, không liên quan đến app cũ
